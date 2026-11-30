@@ -3,6 +3,17 @@
     script.js
 ==================================================*/
 
+/*=====================================
+    SUPABASE INITIALIZATION
+=====================================*/
+
+const supabaseClient = window.supabase
+    ? window.supabase.createClient(
+          "https://qzckzvzfwsxmhhytzjyj.supabase.co",
+          "sb_publishable_WbCplky2_VWJ5317JhUHMw_Y617_sRL"
+      )
+    : null;
+
 document.addEventListener("DOMContentLoaded", () => {
 
     /*=====================================
@@ -152,7 +163,6 @@ document.addEventListener("DOMContentLoaded", () => {
         sections.forEach(section => {
 
             const sectionTop = section.offsetTop - 120;
-            const sectionHeight = section.clientHeight;
 
             if (pageYOffset >= sectionTop) {
 
@@ -218,354 +228,385 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
-    /*=====================================
-        SCROLL REVEAL
-    =====================================*/
 
-    const revealElements = document.querySelectorAll(".reveal");
+/*=====================================
+    SCROLL REVEAL
+=====================================*/
 
-    function revealOnScroll() {
+const revealElements = document.querySelectorAll(".reveal");
 
-        const windowHeight = window.innerHeight;
+function revealOnScroll() {
 
-        revealElements.forEach(element => {
+    const windowHeight = window.innerHeight;
 
-            const top = element.getBoundingClientRect().top;
+    revealElements.forEach(element => {
 
-            if (top < windowHeight - 120) {
+        const top = element.getBoundingClientRect().top;
 
-                element.classList.add("active");
+        if (top < windowHeight - 120) {
 
-            }
-
-        });
-
-    }
-
-    revealOnScroll();
-
-    window.addEventListener("scroll", revealOnScroll);
-
-    /*=====================================
-        COUNTER ANIMATION
-    =====================================*/
-
-    const counters = document.querySelectorAll(".counter");
-
-    let counterStarted = false;
-
-    function runCounters() {
-
-        if (counterStarted) return;
-
-        const stats = document.querySelector(".stats");
-
-        if (!stats) return;
-
-        if (window.scrollY >= stats.offsetTop - 300) {
-
-            counterStarted = true;
-
-            counters.forEach(counter => {
-
-                const target = +counter.dataset.target;
-
-                let count = 0;
-
-                const increment = target / 200;
-
-                const update = () => {
-
-                    count += increment;
-
-                    if (count < target) {
-
-                        counter.innerText = Math.ceil(count);
-
-                        requestAnimationFrame(update);
-
-                    } else {
-
-                        counter.innerText = target;
-
-                    }
-
-                };
-
-                update();
-
-            });
+            element.classList.add("active");
 
         }
 
-    }
+    });
 
-    window.addEventListener("scroll", runCounters);
+}
 
-    runCounters();
+revealOnScroll();
 
-    /*=====================================
-        GALLERY FILTER
-    =====================================*/
+window.addEventListener("scroll", revealOnScroll);
 
-    const filterButtons = document.querySelectorAll(".filterBtn");
-    const galleryItems = document.querySelectorAll(".galleryItem");
+/*=====================================
+    COUNTER ANIMATION
+=====================================*/
 
-    filterButtons.forEach(button => {
+const counters = document.querySelectorAll(".counter");
 
-        button.addEventListener("click", () => {
+let counterStarted = false;
 
-            filterButtons.forEach(btn =>
-                btn.classList.remove("active")
-            );
+function runCounters() {
 
-            button.classList.add("active");
+    if (counterStarted) return;
 
-            const filter = button.dataset.filter;
+    const stats = document.querySelector(".stats");
 
-            galleryItems.forEach(item => {
+    if (!stats) return;
 
-                if (
-                    filter === "all" ||
-                    item.dataset.category === filter
-                ) {
+    if (window.scrollY >= stats.offsetTop - 300) {
 
-                    item.style.display = "block";
+        counterStarted = true;
 
-                    setTimeout(() => {
+        counters.forEach(counter => {
 
-                        item.style.opacity = "1";
-                        item.style.transform = "scale(1)";
+            const target = +counter.dataset.target;
 
-                    },100);
+            let count = 0;
+
+            const increment = target / 200;
+
+            const update = () => {
+
+                count += increment;
+
+                if (count < target) {
+
+                    counter.innerText = Math.ceil(count);
+
+                    requestAnimationFrame(update);
 
                 } else {
 
-                    item.style.opacity = "0";
-                    item.style.transform = "scale(.8)";
-
-                    setTimeout(() => {
-
-                        item.style.display = "none";
-
-                    },300);
+                    counter.innerText = target;
 
                 }
 
-            });
+            };
+
+            update();
 
         });
 
-    });
-
-    /*=====================================
-        SIMPLE TESTIMONIAL SLIDER
-    =====================================*/
-
-    const testimonialCards = document.querySelectorAll(".testimonialCard");
-
-    if (testimonialCards.length > 0) {
-
-        let current = 0;
-
-        setInterval(() => {
-
-            testimonialCards.forEach(card => {
-
-                card.style.opacity = ".45";
-                card.style.transform = "scale(.96)";
-
-            });
-
-            testimonialCards[current].style.opacity = "1";
-            testimonialCards[current].style.transform = "scale(1)";
-
-            current++;
-
-            if (current >= testimonialCards.length) {
-
-                current = 0;
-
-            }
-
-        },4000);
-
     }
 
-    /*=====================================
-        BOOKING FORM VALIDATION
-    =====================================*/
+}
 
-    const bookingForm = document.querySelector(".bookingForm");
+window.addEventListener("scroll", runCounters);
 
-    if (bookingForm) {
+runCounters();
 
-        bookingForm.addEventListener("submit",(e)=>{
+/*=====================================
+    GALLERY FILTER
+=====================================*/
 
-            e.preventDefault();
+const filterButtons = document.querySelectorAll(".filterBtn");
+const galleryItems = document.querySelectorAll(".galleryItem");
 
-            const inputs = bookingForm.querySelectorAll("input, select");
+filterButtons.forEach(button => {
 
-            let valid = true;
+    button.addEventListener("click", () => {
 
-            inputs.forEach(input=>{
+        filterButtons.forEach(btn =>
+            btn.classList.remove("active")
+        );
 
-                if(input.value.trim()===""){
+        button.classList.add("active");
 
-                    valid=false;
+        const filter = button.dataset.filter;
 
-                    input.style.border="1px solid red";
+        galleryItems.forEach(item => {
 
-                }else{
+            if (
+                filter === "all" ||
+                item.dataset.category === filter
+            ) {
 
-                    input.style.border="1px solid #06B6D4";
+                item.style.display = "block";
 
-                }
+                setTimeout(() => {
 
-            });
+                    item.style.opacity = "1";
+                    item.style.transform = "scale(1)";
 
-            if(valid){
+                }, 100);
 
-                alert("Booking request submitted successfully!");
+            } else {
 
-                bookingForm.reset();
+                item.style.opacity = "0";
+                item.style.transform = "scale(.8)";
 
-            }else{
+                setTimeout(() => {
 
-                alert("Please fill all required fields.");
+                    item.style.display = "none";
+
+                }, 300);
 
             }
 
         });
 
-    }
+    });
 
-    /*=====================================
-        NEWSLETTER
-    =====================================*/
+});
 
-    const newsletter = document.querySelector(".newsletterForm");
+/*=====================================
+    SIMPLE TESTIMONIAL SLIDER
+=====================================*/
 
-    if(newsletter){
+const testimonialCards = document.querySelectorAll(".testimonialCard");
 
-        newsletter.addEventListener("submit",(e)=>{
+if (testimonialCards.length > 0) {
 
-            e.preventDefault();
+    let current = 0;
 
-            const email = newsletter.querySelector("input");
+    setInterval(() => {
 
-            const pattern = /^[^ ]+@[^ ]+\.[a-z]{2,}$/i;
+        testimonialCards.forEach(card => {
 
-            if(pattern.test(email.value)){
+            card.style.opacity = ".45";
+            card.style.transform = "scale(.96)";
 
-                alert("Thank you for subscribing!");
+        });
 
-                newsletter.reset();
+        testimonialCards[current].style.opacity = "1";
+        testimonialCards[current].style.transform = "scale(1)";
 
-            }else{
+        current++;
 
-                alert("Please enter a valid email.");
+        if (current >= testimonialCards.length) {
+
+            current = 0;
+
+        }
+
+    }, 4000);
+
+}
+
+/*=====================================
+    BOOKING FORM VALIDATION & SUPABASE
+=====================================*/
+
+const bookingForm = document.querySelector(".bookingForm");
+
+if (bookingForm) {
+
+    bookingForm.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const inputs = bookingForm.querySelectorAll("input, select");
+
+        let valid = true;
+
+        inputs.forEach(input => {
+
+            if (input.value.trim() === "") {
+
+                valid = false;
+
+                input.style.border = "1px solid red";
+
+            } else {
+
+                input.style.border = "1px solid #06B6D4";
 
             }
 
         });
 
-    }
+        if (!valid) {
 
-    /*=====================================
-        CURRENT YEAR
-    =====================================*/
+            alert("Please fill all required fields.");
+            return;
 
-    const year = document.querySelector("#year");
+        }
 
-    if(year){
+        const destination = bookingForm.querySelector('input[type="text"]').value.trim();
+        const dateInputs = bookingForm.querySelectorAll('input[type="date"]');
+        const checkIn = dateInputs[0].value;
+        const checkOut = dateInputs[1].value;
+        const guests = bookingForm.querySelector("select").value;
 
-        year.textContent = new Date().getFullYear();
+        const diffMs = new Date(checkOut) - new Date(checkIn);
+        const nights = Math.max(1, Math.round(diffMs / (1000 * 60 * 60 * 24)));
 
-    }
+        if (supabaseClient) {
 
-    /*=====================================
-        IMAGE HOVER EFFECT
-    =====================================*/
+            const { error } = await supabaseClient
+                .from("bookings")
+                .insert([
+                    {
+                        guest_name: guests,
+                        hotel_name: destination,
+                        check_in: checkIn,
+                        nights: nights
+                    }
+                ]);
 
-    document.querySelectorAll("img").forEach(img=>{
+            if (error) {
 
-        img.addEventListener("mouseenter",()=>{
+                alert("Database error: " + error.message);
+                return;
 
-            img.style.transition=".5s";
+            }
 
-        });
+        }
 
-    });
+        alert("Booking request submitted and saved to database!");
 
-    /*=====================================
-        SCROLL PROGRESS BAR
-    =====================================*/
-
-    const progressBar = document.querySelector(".progressBar");
-
-    if(progressBar){
-
-        window.addEventListener("scroll",()=>{
-
-            const scroll =
-                document.documentElement.scrollTop;
-
-            const height =
-                document.documentElement.scrollHeight -
-                document.documentElement.clientHeight;
-
-            const progress =
-                (scroll/height)*100;
-
-            progressBar.style.width = progress + "%";
-
-        });
-
-    }
-
-    /*=====================================
-        BUTTON RIPPLE EFFECT
-    =====================================*/
-
-    document.querySelectorAll("button").forEach(button=>{
-
-        button.addEventListener("click",function(e){
-
-            const ripple=document.createElement("span");
-
-            ripple.className="ripple";
-
-            const rect=this.getBoundingClientRect();
-
-            ripple.style.left=(e.clientX-rect.left)+"px";
-
-            ripple.style.top=(e.clientY-rect.top)+"px";
-
-            this.appendChild(ripple);
-
-            setTimeout(()=>{
-
-                ripple.remove();
-
-            },600);
-
-        });
+        bookingForm.reset();
 
     });
 
-    /*=====================================
-        CONSOLE MESSAGE
-    =====================================*/
+}
 
-    console.log(
-        "%cStayGo Hotel Website Loaded Successfully!",
-        "color:#06B6D4;font-size:16px;font-weight:bold;"
-    );
+/*=====================================
+    NEWSLETTER
+=====================================*/
 
-    console.log("Designed with ❤️ using HTML, CSS & JavaScript");
+const newsletter = document.querySelector(".newsletterForm");
 
-    /*==================================================
+if (newsletter) {
+
+    newsletter.addEventListener("submit", (e) => {
+
+        e.preventDefault();
+
+        const email = newsletter.querySelector("input");
+
+        const pattern = /^[^ ]+@[^ ]+\.[a-z]{2,}$/i;
+
+        if (pattern.test(email.value)) {
+
+            alert("Thank you for subscribing!");
+
+            newsletter.reset();
+
+        } else {
+
+            alert("Please enter a valid email.");
+
+        }
+
+    });
+
+}
+
+/*=====================================
+    CURRENT YEAR
+=====================================*/
+
+const year = document.querySelector("#year");
+
+if (year) {
+
+    year.textContent = new Date().getFullYear();
+
+}
+
+/*=====================================
+    IMAGE HOVER EFFECT
+=====================================*/
+
+document.querySelectorAll("img").forEach(img => {
+
+    img.addEventListener("mouseenter", () => {
+
+        img.style.transition = ".5s";
+
+    });
+
+});
+
+/*=====================================
+    SCROLL PROGRESS BAR
+=====================================*/
+
+const progressBar = document.querySelector(".progressBar");
+
+if (progressBar) {
+
+    window.addEventListener("scroll", () => {
+
+        const scroll =
+            document.documentElement.scrollTop;
+
+        const height =
+            document.documentElement.scrollHeight -
+            document.documentElement.clientHeight;
+
+        const progress =
+            (scroll / height) * 100;
+
+        progressBar.style.width = progress + "%";
+
+    });
+
+}
+
+/*=====================================
+    BUTTON RIPPLE EFFECT
+=====================================*/
+
+document.querySelectorAll("button").forEach(button => {
+
+    button.addEventListener("click", function (e) {
+
+        const ripple = document.createElement("span");
+
+        ripple.className = "ripple";
+
+        const rect = this.getBoundingClientRect();
+
+        ripple.style.left = (e.clientX - rect.left) + "px";
+
+        ripple.style.top = (e.clientY - rect.top) + "px";
+
+        this.appendChild(ripple);
+
+        setTimeout(() => {
+
+            ripple.remove();
+
+        }, 600);
+
+    });
+
+});
+
+/*=====================================
+    CONSOLE MESSAGE
+=====================================*/
+
+console.log(
+    "%cStayGo Hotel Website Loaded Successfully!",
+    "color:#06B6D4;font-size:16px;font-weight:bold;"
+);
+
+console.log("Designed with ❤️ using HTML, CSS & JavaScript");
+
+/*==================================================
     MAC-OS ADAPTIVE SERVICE FILTER ROUTING
 ==================================================*/
 document.addEventListener("DOMContentLoaded", () => {
@@ -573,13 +614,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetFilter = URLParameters.get('filter');
 
     if (targetFilter) {
-        // Locate the respective filter button on services page
         const activationButton = document.querySelector(`.filterBtn[data-filter="${targetFilter}"]`);
         if (activationButton) {
             setTimeout(() => {
-                activationButton.click(); // Automatically click and toggle the grid cards
-                
-                // Smoothly slide page position directly to grid viewport
+                activationButton.click();
+
                 const gridViewport = document.querySelector('.services');
                 if (gridViewport) {
                     gridViewport.scrollIntoView({ behavior: 'smooth' });
@@ -588,9 +627,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 });
+
 // Automatically add the 'active' underline to the current page link
 document.addEventListener("DOMContentLoaded", () => {
-    const currentPage = window.location.pathname.split("/").pop(); // Gets the filename (e.g., about.html)
+    const currentPage = window.location.pathname.split("/").pop();
     const navLinks = document.querySelectorAll(".navMenu a");
 
     navLinks.forEach(link => {
@@ -600,29 +640,45 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
-function handleSubmit(event) {
+
+async function handleSubmit(event) {
     event.preventDefault();
-    
-    // Check if user came from the services page
+
     const cameFromServices = document.referrer.includes('services.html');
     const nameInput = document.getElementById('custName');
-    const name = nameInput ? nameInput.value : "Guest";
+    const name = nameInput ? nameInput.value.trim() : "Guest";
 
     if (cameFromServices) {
-        // SCENARIO A: Booking confirmation
         const btn = event.target.querySelector('button[type="submit"]');
         const originalText = btn.innerText;
         btn.innerText = "Processing...";
         btn.disabled = true;
 
-        setTimeout(() => {
-            alert("Success, " + name + "! Your transaction is confirmed.");
-            document.getElementById('checkout-pipeline-form').reset();
-            btn.innerText = originalText;
-            btn.disabled = false;
-        }, 2000);
+        if (supabaseClient) {
+            const { error } = await supabaseClient
+                .from("bookings")
+                .insert([
+                    {
+                        guest_name: name,
+                        hotel_name: "Service Package",
+                        check_in: new Date().toISOString().split("T")[0],
+                        nights: 1
+                    }
+                ]);
+
+            if (error) {
+                alert("Booking failed: " + error.message);
+                btn.innerText = originalText;
+                btn.disabled = false;
+                return;
+            }
+        }
+
+        alert("Success, " + name + "! Your transaction is confirmed.");
+        document.getElementById('checkout-pipeline-form').reset();
+        btn.innerText = originalText;
+        btn.disabled = false;
     } else {
-        // SCENARIO B: Force redirect to pick a package first
         alert("Please select a service package first.");
         window.location.href = "services.html";
     }
